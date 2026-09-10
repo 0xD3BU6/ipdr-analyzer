@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import CallTimeline from './components/CallTimeline';
 import LinkGraph from './components/LinkGraph';
+import CaseMap from './components/CaseMap';
 import { ActivityChart, CategoryBars } from './components/Charts';
 import { bytes, dur, istFull, istTime, istDayLabel, num } from './lib/format';
 
@@ -40,15 +41,16 @@ export default function App() {
       api(`/cases/${caseId}/apps`),
       api(`/cases/${caseId}/towers`),
       api(`/cases/${caseId}/graph`),
-    ]).then(([summary, calls, activity, apps, towers, graph]) =>
-      setD({ summary, calls, activity, apps, towers, graph })
+      api(`/cases/${caseId}/map`),
+    ]).then(([summary, calls, activity, apps, towers, graph, map]) =>
+      setD({ summary, calls, activity, apps, towers, graph, map })
     ).catch((e) => setErr(e.message));
   }, [caseId]);
 
   if (err) return <Shell><Note tone="critical">API error: {err}. Is the server running on :4000?</Note></Shell>;
   if (!d) return <Shell><Note>Loading case…</Note></Shell>;
 
-  const { summary: s, calls, activity, apps, towers, graph } = d;
+  const { summary: s, calls, activity, apps, towers, graph, map } = d;
   const file = s.files?.[0];
 
   return (
@@ -90,6 +92,13 @@ export default function App() {
             hint="Derived from STUN/TURN relay flows — the only trace an end-to-end encrypted call leaves in IPDR.">
         <CallTimeline calls={calls} />
       </Card>
+
+      <div style={{ marginTop: 16 }}>
+        <Card title="Movement & geofence"
+              hint="Tower positions, the chronological movement trail, and where each call was placed. Draw a circle anywhere to ask whether the target was there.">
+          <CaseMap data={map} caseId={caseId} />
+        </Card>
+      </div>
 
       <div style={{ marginTop: 16 }}>
         <Card title="Link graph"
