@@ -1,0 +1,20 @@
+{
+  "name": "ipdr-analyzer-server",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "migrate": "node src/cli/migrate.js",
+    "ingest": "node src/cli/ingest.js",
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "csv-parse": "^5.6.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.13.1",
+    "pg-copy-streams": "^6.0.6"
+  }
+}
