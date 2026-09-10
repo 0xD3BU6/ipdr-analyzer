@@ -2,10 +2,12 @@ import './lib/env.js';
 import express from 'express';
 import cors from 'cors';
 import { router as cases } from './routes/cases.js';
+import { router as graph } from './routes/graph.js';
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use('/api/cases/:id/graph', graph);
 app.use('/api/cases', cases);
 app.get('/api/health', (_q, r) => r.json({ ok: true }));
 

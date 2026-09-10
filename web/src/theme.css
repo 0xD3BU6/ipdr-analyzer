@@ -12,6 +12,11 @@
   --border:          rgba(11,11,11,0.10);
   --series-1:        #2a78d6;
 
+  /* Graph node families - validated all-pairs, light. Type is carried by shape. */
+  --fam-subject:     #2a78d6;
+  --fam-endpoint:    #eb6834;
+  --fam-place:       #1baf7a;
+
   /* Ordinal ramp - call confidence. Validated light, --ordinal. */
   --conf-signalling: #86b6ef;
   --conf-attempt:    #3987e5;
@@ -36,6 +41,9 @@
     --axis:            #383835;
     --border:          rgba(255,255,255,0.10);
     --series-1:        #3987e5;
+    --fam-subject:     #3987e5;
+    --fam-endpoint:    #d95926;
+    --fam-place:       #199e70;
     --conf-signalling: #184f95;
     --conf-attempt:    #2a78d6;
     --conf-answered:   #9ec5f4;
@@ -53,6 +61,9 @@
   --axis:            #383835;
   --border:          rgba(255,255,255,0.10);
   --series-1:        #3987e5;
+  --fam-subject:     #3987e5;
+  --fam-endpoint:    #d95926;
+  --fam-place:       #199e70;
   --conf-signalling: #184f95;
   --conf-attempt:    #2a78d6;
   --conf-answered:   #9ec5f4;

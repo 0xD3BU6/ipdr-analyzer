@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import CallTimeline from './components/CallTimeline';
+import LinkGraph from './components/LinkGraph';
 import { ActivityChart, CategoryBars } from './components/Charts';
 import { bytes, dur, istFull, istTime, istDayLabel, num } from './lib/format';
 
@@ -38,15 +39,16 @@ export default function App() {
       api(`/cases/${caseId}/activity`),
       api(`/cases/${caseId}/apps`),
       api(`/cases/${caseId}/towers`),
-    ]).then(([summary, calls, activity, apps, towers]) =>
-      setD({ summary, calls, activity, apps, towers })
+      api(`/cases/${caseId}/graph`),
+    ]).then(([summary, calls, activity, apps, towers, graph]) =>
+      setD({ summary, calls, activity, apps, towers, graph })
     ).catch((e) => setErr(e.message));
   }, [caseId]);
 
   if (err) return <Shell><Note tone="critical">API error: {err}. Is the server running on :4000?</Note></Shell>;
   if (!d) return <Shell><Note>Loading case…</Note></Shell>;
 
-  const { summary: s, calls, activity, apps, towers } = d;
+  const { summary: s, calls, activity, apps, towers, graph } = d;
   const file = s.files?.[0];
 
   return (
@@ -88,6 +90,13 @@ export default function App() {
             hint="Derived from STUN/TURN relay flows — the only trace an end-to-end encrypted call leaves in IPDR.">
         <CallTimeline calls={calls} />
       </Card>
+
+      <div style={{ marginTop: 16 }}>
+        <Card title="Link graph"
+              hint="Subscriber, device, services, towers and NAT addresses as one network. Shape is the node type; colour groups them into subject / endpoint / place.">
+          <LinkGraph data={graph} />
+        </Card>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(340px,1fr))',
                     gap: 16, marginTop: 16, alignItems: 'start' }}>
