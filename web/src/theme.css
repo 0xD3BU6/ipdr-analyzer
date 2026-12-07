@@ -1,45 +1,72 @@
-/* Design tokens. Light values on bare :root; dark redefined under BOTH the
-   media query and the [data-theme] scope so the toggle wins either way. */
+/* ── Design tokens ───────────────────────────────────────────────────
+   Light values on bare :root; dark redefined under BOTH the media query
+   and the [data-theme] scope so an explicit toggle wins either way.     */
 :root {
   color-scheme: light;
-  --page:            #f9f9f7;
+
+  /* surfaces */
+  --page:            #f4f4f1;
   --surface-1:       #fcfcfb;
+  --surface-2:       #f7f7f4;
+  --surface-sunken:  #eeeeea;
+  --rail:            #14161a;          /* nav rail - constant across themes */
+  --rail-text:       #a7adb8;
+  --rail-text-on:    #ffffff;
+  --rail-hover:      rgba(255,255,255,0.07);
+  --rail-active:     rgba(58,135,229,0.20);
+
+  /* ink */
   --text-primary:    #0b0b0b;
   --text-secondary:  #52514e;
   --text-muted:      #898781;
+
+  /* lines */
   --grid:            #e1e0d9;
   --axis:            #c3c2b7;
   --border:          rgba(11,11,11,0.10);
+  --border-strong:   rgba(11,11,11,0.18);
+
+  /* series */
   --series-1:        #2a78d6;
 
-  /* Graph node families - validated all-pairs, light. Type is carried by shape. */
+  /* graph node families - validated all-pairs, light */
   --fam-subject:     #2a78d6;
   --fam-endpoint:    #eb6834;
   --fam-place:       #1baf7a;
 
-  /* Ordinal ramp - call confidence. Validated light, --ordinal. */
+  /* ordinal ramp - call confidence. validated --ordinal */
   --conf-signalling: #86b6ef;
   --conf-attempt:    #3987e5;
   --conf-answered:   #184f95;
 
+  /* status - fixed, never themed */
   --status-good:     #0ca30c;
   --status-warning:  #fab219;
+  --status-serious:  #ec835a;
   --status-critical: #d03b3b;
 
-  --radius: 10px;
-  --shadow: 0 1px 2px rgba(11,11,11,0.04), 0 4px 12px rgba(11,11,11,0.04);
+  --radius:    10px;
+  --radius-sm: 7px;
+  --shadow:    0 1px 2px rgba(11,11,11,0.04), 0 4px 12px rgba(11,11,11,0.05);
+  --shadow-lg: 0 2px 6px rgba(11,11,11,0.06), 0 16px 40px rgba(11,11,11,0.10);
+  --rail-w:    212px;
 }
+
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page:            #0d0d0d;
+    --page:            #101011;
     --surface-1:       #1a1a19;
+    --surface-2:       #202020;
+    --surface-sunken:  #0c0c0c;
+    --rail:            #0c0d0f;
     --text-primary:    #ffffff;
     --text-secondary:  #c3c2b7;
     --text-muted:      #898781;
     --grid:            #2c2c2a;
     --axis:            #383835;
     --border:          rgba(255,255,255,0.10);
+    --border-strong:   rgba(255,255,255,0.18);
     --series-1:        #3987e5;
     --fam-subject:     #3987e5;
     --fam-endpoint:    #d95926;
@@ -47,19 +74,24 @@
     --conf-signalling: #184f95;
     --conf-attempt:    #2a78d6;
     --conf-answered:   #9ec5f4;
-    --shadow: none;
+    --shadow:    0 1px 2px rgba(0,0,0,0.5);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,0.6);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page:            #0d0d0d;
+  --page:            #101011;
   --surface-1:       #1a1a19;
+  --surface-2:       #202020;
+  --surface-sunken:  #0c0c0c;
+  --rail:            #0c0d0f;
   --text-primary:    #ffffff;
   --text-secondary:  #c3c2b7;
   --text-muted:      #898781;
   --grid:            #2c2c2a;
   --axis:            #383835;
   --border:          rgba(255,255,255,0.10);
+  --border-strong:   rgba(255,255,255,0.18);
   --series-1:        #3987e5;
   --fam-subject:     #3987e5;
   --fam-endpoint:    #d95926;
@@ -67,10 +99,12 @@
   --conf-signalling: #184f95;
   --conf-attempt:    #2a78d6;
   --conf-answered:   #9ec5f4;
-  --shadow: none;
+  --shadow:    0 1px 2px rgba(0,0,0,0.5);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,0.6);
 }
 
 * { box-sizing: border-box; }
+html, body, #root { height: 100%; }
 body {
   margin: 0;
   background: var(--page);
@@ -78,4 +112,33 @@ body {
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-h1,h2,h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+h1,h2,h3,h4 { margin: 0; font-weight: 600; letter-spacing: -0.011em; }
+a { color: inherit; }
+button, input, select, textarea { font-family: inherit; }
+
+/* focus ring - visible for keyboard users, quiet for mouse */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--series-1);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--axis) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--axis); border-radius: 6px;
+  border: 3px solid transparent; background-clip: content-box;
+}
+*::-webkit-scrollbar-track { background: transparent; }
+
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.fade-in { animation: fade-in .18s ease-out; }
+
+/* leaflet needs to sit under our panels */
+.leaflet-container { font-family: inherit !important; background: var(--surface-sunken) !important; }
+.leaflet-control-attribution { font-size: 10px !important; }

@@ -31,7 +31,7 @@ export function pickParser(text) {
   return p;
 }
 
-export async function ingestFile(db, { caseId, filePath }) {
+export async function ingestFile(db, { caseId, filePath, actor = 'cli' }) {
   const buf = fs.readFileSync(filePath);
   const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
   const text = buf.toString('utf8');
@@ -46,7 +46,7 @@ export async function ingestFile(db, { caseId, filePath }) {
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'importing')
      ON CONFLICT (case_id, sha256) DO NOTHING
      RETURNING *`,
-    [caseId, path.basename(filePath), sha256, buf.length, parser.operator, parser.id,
+    [caseId, path.basename(filePath).replace(/^[0-9a-f]{16,}__/, ''), sha256, buf.length, parser.operator, parser.id,
      head.target_msisdn, head.period_start, head.period_end, head.preamble]
   );
   if (!file) {
@@ -90,7 +90,7 @@ export async function ingestFile(db, { caseId, filePath }) {
   await db.query(
     `INSERT INTO audit_log (actor, action, case_id, detail)
      VALUES ($1,'import.file',$2,$3)`,
-    ['cli', caseId, { file: path.basename(filePath), sha256, rows: mapped.length, rejected }]
+    [actor, caseId, { file: path.basename(filePath), sha256, rows: mapped.length, rejected }]
   );
 
   return { fileId: file.id, sha256, imported: mapped.length, rejected, parser: parser.id, header: head };

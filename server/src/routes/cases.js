@@ -92,9 +92,9 @@ router.get('/:id/events', async (req, res) => {
   const offset = +req.query.offset || 0;
   const noDns = req.query.noDns === '1';
   res.json(await q(`
-    SELECT event_start, dest_ip::text, dest_port, dest_org, dest_app, dest_category,
-           port_service, is_voip, src_public_ip::text, src_public_port,
-           src_private_ip::text, cgi, access_type, roaming_circle
+    SELECT event_start, host(dest_ip) AS dest_ip, dest_port, dest_org, dest_app, dest_category,
+           port_service, is_voip, host(src_public_ip) AS src_public_ip, src_public_port,
+           host(src_private_ip) AS src_private_ip, cgi, access_type, roaming_circle
     FROM enriched_events
     WHERE case_id=$1 ${noDns ? 'AND dest_port IS DISTINCT FROM 53' : ''}
     ORDER BY event_start LIMIT $2 OFFSET $3`, [+req.params.id, limit, offset]));
